@@ -40,19 +40,25 @@ Closes and retains each magnet stack with a threaded, hex-drive plug. [Source: r
 
 ## Textured Handle
 
-Provides the primary 89 mm textured grip and accepts the removable thread boss. [Source: textured_handle_piece](src/handles.scad)
+Provides the primary 89 mm textured grip with smooth beveled ends and an M20x2 socket recessed for half of the thread boss. [Source: textured_handle_piece](src/handles.scad)
 
 ![Textured handle](screenshots/textured_handle.png)
 
-## Handle Adapter
+## Metal Handle Adapter
 
-Connects the handle system to the 1/2-13 threaded adapter side. [Source: handle_adapter_piece](src/handles.scad)
+Provides an M20x2 male thread and the original 18 mm deep 1/2-13 socket for a metal threaded connection. Select `handle_adapter_metal`. [Source: handle_adapter_piece](src/handles.scad)
 
-![Handle adapter](screenshots/handle_adapter.png)
+![Metal handle adapter](screenshots/handle_adapter_metal.png)
+
+## Plastic Handle Adapter
+
+Provides an M20x2 male thread and a matching socket recessed for half of the thread boss, with tip clearance and a smooth bore extending to the same depth as the metal socket. Select `handle_adapter_plastic`. [Source: handle_adapter_piece](src/handles.scad)
+
+![Plastic handle adapter](screenshots/handle_adapter_plastic.png)
 
 ## Thread Boss Thread
 
-A removable dual-sided 1/2-13 boss that joins the textured handle to the handle adapter. [Source: thread_boss_thread_piece](src/handles.scad)
+A removable boss with two 8 mm M20x2 threaded ends that connects the textured handle to the plastic adapter. It does not fit the metal adapter's 1/2-13 socket. [Source: thread_boss_thread_piece](src/handles.scad)
 
 ![Thread boss thread](screenshots/thread_boss_thread.png)
 
@@ -84,4 +90,6 @@ This project is licensed under the GNU General Public License v3.0. See [LICENSE
 
 Run `./dev/scripts/update_screenshots.sh` to regenerate all PNG previews.
 
-Edit `dev/scripts/screenshots.conf` to customize the OpenSCAD camera angle for each part. The script also supports `-c`, `-o`, `-w`, and `-H` options.
+Pass part names to regenerate specific previews, for example `./dev/scripts/update_screenshots.sh textured_handle handle_adapter_plastic`.
+
+Edit `dev/scripts/screenshots.conf` to customize the OpenSCAD camera angle for each part. The script also supports `-c`, `-o`, `-w`, and `-H` options. PNG rendering requires a working graphical display (or a virtual display such as `xvfb-run`).

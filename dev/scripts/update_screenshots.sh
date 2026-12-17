@@ -10,7 +10,7 @@ image_height=700
 
 usage() {
     cat <<'EOF'
-Usage: ./dev/scripts/update_screenshots.sh [options]
+Usage: ./dev/scripts/update_screenshots.sh [options] [part ...]
 
 Options:
   -c FILE  Screenshot config file (default: dev/scripts/screenshots.conf)
@@ -29,6 +29,7 @@ while getopts "c:o:w:H:" opt; do
         *) usage; exit 2 ;;
     esac
 done
+shift "$((OPTIND - 1))"
 
 if ! command -v openscad >/dev/null 2>&1; then
     echo "OpenSCAD is not installed or is not on PATH." >&2
@@ -50,12 +51,31 @@ parts=(
     ring_disc_insert
     disc_plug
     textured_handle
-    handle_adapter
+    handle_adapter_metal
+    handle_adapter_plastic
     thread_boss_thread
     layout
     assembled
     assembled_disc
 )
+
+if (($#)); then
+    requested_parts=("$@")
+    for requested_part in "${requested_parts[@]}"; do
+        valid_part=false
+        for part in "${parts[@]}"; do
+            if [[ "$requested_part" == "$part" ]]; then
+                valid_part=true
+                break
+            fi
+        done
+        if [[ "$valid_part" == false ]]; then
+            echo "Unknown part: $requested_part" >&2
+            exit 2
+        fi
+    done
+    parts=("${requested_parts[@]}")
+fi
 
 cd "$project_root"
 

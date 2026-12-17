@@ -39,6 +39,11 @@ module render_layout() {
         translate([-(body_diameter + textured_handle_diameter) / 2 - 12
                    - (textured_handle_diameter + handle_adapter_diameter) / 2 - 12, 0, 0])
             handle_adapter_for_print();
+    color("LightSteelBlue")
+        translate([-(body_diameter + textured_handle_diameter) / 2 - 12
+                   - (textured_handle_diameter + handle_adapter_diameter) / 2 - 12,
+                   -handle_adapter_diameter - 12, 0])
+            handle_adapter_for_print(plastic=true);
     color("Gold")
         translate([-(body_diameter + textured_handle_diameter) / 2 - 12,
                    -(textured_handle_diameter + thread_boss_thread_diameter) / 2 - 12, 0])
@@ -67,8 +72,8 @@ module render_part(selected_part) {
         ring_disc_insert_plug_piece();
     else if (selected_part == "textured_handle")
         textured_handle_for_print();
-    else if (selected_part == "handle_adapter")
-        handle_adapter_for_print();
+    else if (selected_part == "handle_adapter_metal" || selected_part == "handle_adapter_plastic")
+        handle_adapter_for_print(plastic=selected_part == "handle_adapter_plastic");
     else if (selected_part == "thread_boss_thread")
         thread_boss_thread_for_print();
 }

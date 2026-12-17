@@ -4,7 +4,7 @@ include <BOSL2/screw_drive.scad>
 
 // Display and rendering for all parts.
 $fn = 100;
-parts = ["layout"]; // Any list of: layout, assembled, assembled_disc, top_lid, bottom_lid, ring_base, ring_disc_insert, textured_handle, thread_boss_thread, or handle_adapter.
+parts = ["thread_boss_thread", "textured_handle", "handle_adapter_metal", "handle_adapter_plastic"]; // Any list of: layout, assembled, assembled_disc, top_lid, bottom_lid, ring_base, ring_disc_insert, textured_handle, thread_boss_thread, handle_adapter_metal, or handle_adapter_plastic.
 show_magnet = false;
 show_bottom_lid = false; // Show the bottom lid alongside the handle in assembled views.
 epsilon = 0.01;
@@ -51,7 +51,8 @@ textured_handle_round_tip = false;
 textured_handle_knurled = true;
 textured_handle_knurl_size = 2.5;
 textured_handle_knurl_depth = 1.2;
-textured_handle_bottom_bevel = 1.5;
+textured_handle_bottom_bevel = 3;
+textured_handle_top_bevel = 0.5;
 
 // Ring-base to handle threaded connection.
 ring_base_handle_thread_diameter = 20;
@@ -59,17 +60,19 @@ ring_base_handle_thread_pitch = thread_pitch;
 ring_base_handle_thread_length = 8;
 ring_base_handle_thread_fit_clearance = 0.15;
 ring_base_handle_socket_tip_clearance = 0.4;
+ring_base_handle_thread_spec = str("M", ring_base_handle_thread_diameter, "x", ring_base_handle_thread_pitch);
 
 // Separate thread boss (thread_boss_thread_piece).
-thread_boss_thread_diameter = 16;
+thread_boss_thread_diameter = ring_base_handle_thread_diameter;
 thread_boss_thread_height = 8;
-thread_boss_thread_spec = "1/2-13";
-thread_boss_thread_adapter_thread_length = 17.3;
+thread_boss_thread_spec = ring_base_handle_thread_spec;
 thread_boss_thread_interior_thread_depth = 8;
+thread_boss_thread_adapter_thread_length = thread_boss_thread_interior_thread_depth;
+thread_boss_pocket_depth = (thread_boss_thread_height + ring_base_handle_socket_tip_clearance) / 2;
+thread_boss_pocket_diameter = thread_boss_thread_diameter + 2 * ring_base_handle_thread_fit_clearance;
 textured_handle_thread_bottom_thickness = 4;
-textured_handle_thread_bore_diameter = 12.7;
+textured_handle_thread_bore_diameter = ring_base_handle_thread_diameter + 2 * ring_base_handle_thread_fit_clearance;
 textured_handle_thread_bore_depth = textured_handle_length - textured_handle_thread_bottom_thickness;
-thread_boss_thread_slop = 0.05;
 thread_boss_thread_adapter_bevel = 1;
 thread_boss_thread_handle_bevel = 1;
 
@@ -78,6 +81,7 @@ handle_adapter_thread_spec = "1/2-13";
 handle_adapter_thread_depth = 18;
 handle_adapter_thread_slop = 0.05;
 handle_adapter_diameter = 34;
+handle_adapter_bottom_bevel = 1.5;
 handle_adapter_wall_height = 2;
 handle_adapter_shroud_height = 7;
 handle_adapter_shroud_inner_diameter = 18;
@@ -108,7 +112,6 @@ cap_outer_diameter = skirt_inner_diameter + 2 * cap_skirt_thickness;
 thread_spec = str("M", body_diameter, "x", thread_pitch);
 
 // Derived dimensions: handle connections and threaded-adapter handle.
-ring_base_handle_thread_spec = str("M", ring_base_handle_thread_diameter, "x", ring_base_handle_thread_pitch);
 handle_adapter_length = handle_adapter_thread_depth + handle_adapter_wall_height;
 
 assert(ring_magnet_inner_diameter > 2 * magnet_clearance);
@@ -184,6 +187,9 @@ assert(textured_handle_diameter < body_diameter);
 assert(textured_handle_knurl_size > 0);
 assert(textured_handle_knurl_depth > 0 && 2 * textured_handle_knurl_depth < textured_handle_diameter);
 assert(textured_handle_bottom_bevel >= 0 && textured_handle_bottom_bevel < textured_handle_diameter / 2);
+assert(textured_handle_top_bevel >= 0 && textured_handle_top_bevel < textured_handle_diameter / 2);
+assert(textured_handle_length - (textured_handle_round_tip ? textured_handle_diameter / 2 : 0)
+    > textured_handle_bottom_bevel + textured_handle_top_bevel);
 assert(ring_base_handle_thread_pitch > 0
     && ring_base_handle_thread_length >= 2 * ring_base_handle_thread_pitch);
 assert(ring_base_handle_thread_diameter > 2 * ring_base_handle_thread_pitch);
@@ -194,32 +200,41 @@ assert(ring_base_handle_thread_diameter + 2 * ring_base_handle_thread_fit_cleara
         + 2 * wall_thickness < pocket_inner_diameter);
 assert(ring_base_handle_thread_length + ring_base_handle_socket_tip_clearance
         + base_thickness < body_height);
-assert(thread_boss_thread_diameter > 12.7 + 4 * thread_boss_thread_slop);
-assert(thread_boss_thread_diameter < handle_adapter_shroud_inner_diameter);
+assert(thread_boss_thread_diameter >= ring_base_handle_thread_diameter
+    && thread_boss_thread_diameter <= ring_base_handle_thread_diameter + 2 * ring_base_handle_thread_fit_clearance);
 assert(thread_boss_thread_height > 0
     && thread_boss_thread_adapter_thread_length > 0
     && thread_boss_thread_interior_thread_depth > 0);
 assert(textured_handle_thread_bottom_thickness > 0
     && textured_handle_thread_bottom_thickness < textured_handle_length);
-assert(textured_handle_thread_bore_diameter > 0);
+assert(textured_handle_thread_bore_diameter + 2 * wall_thickness < textured_handle_diameter);
 assert(textured_handle_thread_bore_depth
-    >= thread_boss_thread_interior_thread_depth);
-assert(thread_boss_thread_slop >= 0);
+    >= thread_boss_pocket_depth + ring_base_handle_thread_length);
+assert(thread_boss_pocket_diameter + 2 * wall_thickness < textured_handle_diameter
+    && thread_boss_pocket_diameter + 2 * wall_thickness < handle_adapter_diameter);
 assert(thread_boss_thread_adapter_bevel >= 0);
 assert(thread_boss_thread_handle_bevel >= 0);
 assert(thread_boss_thread_adapter_thread_length + textured_handle_length > textured_handle_diameter);
 assert(handle_adapter_thread_depth > 0 && handle_adapter_wall_height > 0);
+assert(handle_adapter_bottom_bevel >= 0 && handle_adapter_bottom_bevel < handle_adapter_diameter / 2);
 assert(handle_adapter_thread_slop >= 0);
 assert(12.7 + 4 * handle_adapter_thread_slop + 2 * wall_thickness < handle_adapter_diameter);
 assert(handle_adapter_shroud_height > 0);
+assert(thread_boss_pocket_depth + thread_boss_thread_adapter_thread_length + ring_base_handle_socket_tip_clearance
+    <= handle_adapter_thread_depth + handle_adapter_shroud_height);
 assert(handle_adapter_shroud_inner_diameter > 12.7 + 4 * handle_adapter_thread_slop);
 assert(handle_adapter_shroud_inner_diameter < handle_adapter_diameter);
+assert(thread_boss_pocket_depth + ring_base_handle_thread_length + ring_base_handle_socket_tip_clearance
+    < handle_adapter_thread_depth + handle_adapter_shroud_height);
+assert(ring_base_handle_thread_diameter + 2 * ring_base_handle_thread_fit_clearance
+    + 2 * wall_thickness < handle_adapter_diameter);
 assert(is_list(parts) && len(parts) > 0, "parts must be a non-empty list.");
 for (selected_part = parts)
     assert(selected_part == "layout" || selected_part == "assembled" || selected_part == "assembled_disc"
         || selected_part == "top_lid" || selected_part == "bottom_lid" || selected_part == "bottom" || selected_part == "ring_base"
         || selected_part == "ring_disc_insert" || selected_part == "disc_base" || selected_part == "disc_plug"
-        || selected_part == "textured_handle" || selected_part == "handle_adapter"
+        || selected_part == "textured_handle" || selected_part == "handle_adapter_metal"
+        || selected_part == "handle_adapter_plastic"
         || selected_part == "thread_boss_thread",
         str("Unknown part: ", selected_part));
 
