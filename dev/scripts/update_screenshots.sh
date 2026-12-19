@@ -92,5 +92,5 @@ for part in "${parts[@]}"; do
         --imgsize="$image_width,$image_height" \
         -o "$output_file" \
         -D"parts=[\"$part\"]" \
-        main.scad
+        src/scad/main.scad
 done

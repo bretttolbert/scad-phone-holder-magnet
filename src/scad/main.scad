@@ -238,10 +238,10 @@ for (selected_part = parts)
         || selected_part == "thread_boss_thread",
         str("Unknown part: ", selected_part));
 
-include <src/ring_base.scad>
-include <src/disc_parts.scad>
+include <ring_base.scad>
+include <disc_parts.scad>
 
-include <src/handles.scad>
-include <src/lids.scad>
+include <handles.scad>
+include <lids.scad>
 
-include <src/render.scad>
+include <render.scad>
